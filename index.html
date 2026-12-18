@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سهرة: ألعاب جماعية</title>
+<meta name="description" content="ألعاب جماعية بالعربي للسهرات: حروف، سين جيم، جوابك جوابهم، برا السالفة، بلوف، اسم جماد، قول بس لا تقول، والموجة. العبوها بجهاز واحد أو عن بعد كل واحد من جواله، بدون تسجيل.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect x=%273%27 y=%277%27 width=%2726%27 height=%2720%27 rx=%276%27 fill=%27%23ffc93c%27/%3E%3Crect x=%2720%27 y=%2720%27 width=%2717%27 height=%2714%27 rx=%275%27 fill=%27%23ff5a4e%27/%3E%3C/svg%3E">
+<meta name="theme-color" content="#17131f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#17131f;--bg2:#221c2d;--ink:#fbf4e6;--mut:#b9aec9;--cream:#fbf1dc;--line:#fbf1dc;
+--yel:#ffc93c;--teal:#25c2a6;--red:#ff5a4e;--pur:#7b5cff;--org:#ff8a3d;--pink:#ff5fa2;--blu:#3fa9ff;--lime:#a6e05a;
+--r:26px;--f:"Rubik",system-ui,"Segoe UI",Tahoma,sans-serif;--t:"Lalezar","Rubik",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--f);overflow-x:clip;min-height:100dvh;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--t);font-weight:400;line-height:1.1;margin:0}
+a{color:var(--yel)}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.hide{display:none!important}
+.scroll{overflow-x:auto;max-width:100%}
+/* top bar */
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px;position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:2px solid #2d2639}
+.top .logo{font-family:var(--t);font-size:28px;color:var(--yel);cursor:pointer;display:flex;align-items:center;gap:8px}
+.top .sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;border:2.5px solid var(--line);border-radius:99px;padding:4px 14px;font-weight:700;font-size:14px;background:transparent;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:16px;border:3px solid #0d0a12;background:var(--yel);color:#17131f;font-weight:800;font-size:17px;cursor:pointer;box-shadow:0 5px 0 #0d0a12;transition:transform .08s,box-shadow .08s;text-decoration:none}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #0d0a12}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.s{min-height:40px;padding:6px 14px;font-size:15px;border-radius:12px;box-shadow:0 3px 0 #0d0a12}
+.btn.g{background:var(--teal)}.btn.r{background:var(--red);color:#fff}.btn.p{background:var(--pur);color:#fff}.btn.o{background:var(--org)}.btn.w{background:var(--cream)}.btn.k{background:#2d2639;color:var(--ink);border-color:#463c55;box-shadow:0 4px 0 #0d0a12}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+input,select,textarea{background:#0f0c15;border:2.5px solid #463c55;border-radius:14px;padding:11px 14px;font-size:17px;width:100%}
+input::placeholder{color:#7d7290}
+label{font-weight:700;font-size:15px;color:var(--mut);display:block;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.col{display:flex;flex-direction:column;gap:12px}
+.grow{flex:1}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.center{text-align:center}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center;padding:28px 0 10px}
+.hero h1{font-size:clamp(40px,7vw,68px);color:var(--cream)}
+.hero h1 b{color:var(--yel);font-weight:400}
+.hero p{font-size:18px;color:var(--mut);max-width:34em}
+.hero .art{aspect-ratio:1.25;position:relative}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 6px}
+.feat div{background:var(--bg2);border:2px solid #2f2840;border-radius:18px;padding:12px 14px}
+.feat b{display:block;font-family:var(--t);font-size:22px;color:var(--yel);font-weight:400}
+.feat span{font-size:14px;color:var(--mut)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero .art{max-width:380px;margin:0 auto;width:100%}.feat{grid-template-columns:1fr}}
+/* game cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px;padding:10px 0 40px}
+.card{position:relative;border:3px solid var(--line);border-radius:var(--r);padding:20px 20px 18px;color:#17131f;cursor:pointer;box-shadow:0 10px 0 -2px #e9dcc0;min-height:220px;display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;text-align:start;transition:transform .12s}
+.card:hover{transform:translateY(-3px)}
+.card:focus-visible{outline:4px solid var(--blu);outline-offset:4px}
+.card h2{font-size:40px;margin-bottom:6px}
+.card p{margin:0 0 12px;font-size:16px;line-height:1.7}
+.card .tags{display:flex;flex-wrap:wrap;gap:8px}
+.card .tags span{border:2.5px solid currentColor;border-radius:99px;padding:2px 12px;font-weight:800;font-size:13px;background:rgba(255,255,255,.25)}
+.card .ic{align-self:start;width:120px;height:110px}
+.card .go{position:absolute;inset-inline-end:16px;bottom:16px;width:52px;height:52px;border-radius:50%;background:#17131f;color:var(--yel);display:grid;place-items:center;font-size:26px;font-weight:800}
+.card.dark{color:var(--cream);background:#211b2b}.card.dark .go{background:var(--cream);color:#17131f}
+.card.pur{color:#fff}
+.sec-h{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-top:20px}
+.sec-h h2{font-size:34px}
+/* panels */
+.panel{background:var(--bg2);border:2.5px solid #342c44;border-radius:22px;padding:18px}
+.pill{display:inline-block;border-radius:99px;padding:3px 12px;font-weight:800;font-size:13px;background:#342c44}
+.screen{padding:12px 0 60px}
+.ghead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 16px}
+.ghead h1{font-size:40px}
+.code{font-family:var(--t);font-size:46px;letter-spacing:8px;color:var(--yel);direction:ltr;display:inline-block}
+.plist{display:flex;flex-wrap:wrap;gap:8px}
+.pl{display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:5px 14px 5px 6px;background:#2d2639;font-weight:700}
+.dot{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;font-size:13px;color:#17131f;font-weight:800}
+/* scoreboard */
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px}
+.sc{border:3px solid #0d0a12;border-radius:18px;padding:8px 12px;color:#17131f;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 4px 0 #0d0a12;position:relative}
+.sc b{font-family:var(--t);font-size:30px;font-weight:400;line-height:1}
+.sc span{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc.on{outline:4px solid var(--cream);outline-offset:2px}
+.sc .adj{display:flex;gap:4px}
+.sc.adjc{flex-wrap:wrap;justify-content:center;row-gap:4px}.sc.adjc span{flex:1 1 100%;text-align:center}
+.sc .adj button{width:30px;height:30px;border-radius:9px;border:2px solid #0d0a12;background:rgba(255,255,255,.5);font-weight:800;cursor:pointer;padding:0}
+/* question card */
+.qcard{background:var(--cream);color:#17131f;border:3px solid #0d0a12;border-radius:24px;padding:22px;box-shadow:0 8px 0 #0d0a12;text-align:center}
+.qcard .q{font-size:clamp(21px,3.6vw,30px);font-weight:800;line-height:1.5}
+.qcard .a{margin-top:14px;font-family:var(--t);font-size:clamp(26px,4.5vw,38px);color:#0b7a64}
+.qcard .meta{font-weight:800;color:#6b5f7d;font-size:14px;margin-bottom:8px}
+.timer{height:12px;border-radius:9px;background:#342c44;overflow:hidden;margin:12px 0}
+.timer i{display:block;height:100%;background:var(--yel);transition:width .25s linear}
+.feed{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto}
+.feed div{background:#2d2639;border-radius:12px;padding:6px 12px;font-size:15px}
+.buzz{width:min(78vw,260px);aspect-ratio:1;border-radius:50%;border:6px solid #0d0a12;background:var(--red);color:#fff;font-family:var(--t);font-size:46px;cursor:pointer;box-shadow:0 12px 0 #0d0a12;margin:10px auto;display:grid;place-items:center}
+.buzz:active{transform:translateY(8px);box-shadow:0 4px 0 #0d0a12}
+.buzz:disabled{background:#4a4057;color:#9a8fac;cursor:default}
+/* حالة الاتصال والرمز المشترك */
+.warnbox{background:#3a1f26;border:2.5px solid var(--red);border-radius:18px;padding:14px 16px;gap:8px;line-height:1.8}
+.warnbox b{color:#ffb3ab}
+.okbox{background:#173a33;border:2.5px solid var(--teal);border-radius:16px;padding:10px 14px;font-weight:800;display:flex;align-items:center;gap:10px}
+.okbox.wait{background:#2d2639;border-color:#4a4057}
+.syncbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-4px 0 14px}
+.rnav{display:flex;align-items:center;gap:8px}.rnav b{font-family:var(--t);font-size:24px;font-weight:400}
+.seats{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.seats .btn{width:72px;height:72px;font-size:30px;font-family:var(--t)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{display:inline-block;border-radius:12px;padding:6px 14px;background:#2d2639;font-weight:800}
+.steps{margin:0;padding-inline-start:22px;line-height:1.9}
+.lrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid #342c44;padding-top:8px}
+.lrow .seg button{min-width:44px}
+.mid{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--cream);color:#17131f;border:3px solid #0d0a12;border-radius:16px;padding:10px 18px;font-weight:800;z-index:99;box-shadow:0 5px 0 #0d0a12;max-width:92vw;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(8,6,12,.72);display:grid;place-items:center;z-index:60;padding:16px}
+.modal>div{background:var(--bg2);border:3px solid var(--cream);border-radius:24px;padding:20px;width:min(560px,100%);max-height:90dvh;overflow:auto}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{border:2.5px solid #463c55;background:#0f0c15;border-radius:12px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:44px}
+.seg button.on{background:var(--yel);color:#17131f;border-color:#0d0a12}
+.ai{border:2.5px dashed var(--pur);border-radius:18px;padding:14px;background:rgba(123,92,255,.08)}
+.ai h3{font-size:22px;color:#b9a8ff}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+.foot{border-top:2px solid #2d2639;padding:20px 16px 40px;color:var(--mut);font-size:14px;text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo" id="logo" role="button" tabindex="0" aria-label="الرئيسية">
+    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="7" width="26" height="20" rx="6" fill="#ffc93c" stroke="#0d0a12" stroke-width="3"/><circle cx="10" cy="17" r="2.4" fill="#0d0a12"/><circle cx="16" cy="17" r="2.4" fill="#0d0a12"/><circle cx="22" cy="17" r="2.4" fill="#0d0a12"/><rect x="20" y="20" width="17" height="14" rx="5" fill="#ff5a4e" stroke="#0d0a12" stroke-width="3"/></svg>
+    سهرة
+  </div>
+  <span class="sp"></span>
+  <span id="netBadge" class="chip hide"></span>
+</header>
+<main id="app" class="wrap"><p class="mut">جاري التحميل…</p></main>
+<div class="foot">سهرة: ألعاب جماعية بالعربي. العبوها على جهاز واحد، أو عن بعد وكل واحد من جواله بالرمز المشترك.</div>
+<script src="vendor/mqtt.min.js"></script>
+<script src="room-web.js"></script>
+<script src="app.js"></script>
+<script src="g-huroof.js"></script>
+<script src="g-seenjeem.js"></script>
+<script src="g-feud.js"></script>
+<script src="g-outsider.js"></script>
+<script src="g-bluff.js"></script>
+<script src="g-letters.js"></script>
+<script src="g-taboo.js"></script>
+<script src="g-wave.js"></script>
+<script src="sync.js"></script>
+<script>App.boot()</script>
+</body>
+</html>
