@@ -197,6 +197,6 @@
       if (S.log.length) out += `<div class="feed" style="margin-top:14px">${S.log.map(l => `<div>${esc(l)}</div>`).join('')}</div>`;
       return out;
     },
-    ui: { say() { const t = (App.drafts.sjsay || '').trim(); if (!t) return; App.drafts.sjsay = ''; App.act({ k: 'say', t }); } }
+    ui: { say() { const t = App.take('sjsay', true); if (!t) return; App.act({ k: 'say', t }); } }
   });
 })();

@@ -84,6 +84,56 @@ function toast(msg, ms = 2600) {
   document.body.append(t); setTimeout(() => t.remove(), ms);
 }
 
+/* ---------- تحديث الشاشة بدون ما نعيد بناءها ----------
+   نعدّل اللي تغيّر بس، عشان الكيبورد ما يتسكر والكتابة ما تضيع لما يوصل تحديث من الغرفة */
+const Morph = {
+  key: n => n.nodeType === 1 && n.id ? '#' + n.id : '',
+  same(a, b) { return a.nodeType === b.nodeType && (a.nodeType !== 1 || (a.tagName === b.tagName && (a.id || '') === (b.id || ''))); },
+  run(root, html) {
+    const t = document.createElement('template'); t.innerHTML = html;
+    const act = document.activeElement;
+    this.act = act && act !== document.body && root.contains(act) ? act : null;
+    this.kids(root, t.content);
+    this.act = null;
+  },
+  holds(n) { const a = this.act; if (!a || n.nodeType !== 1) return false; if (!a.id) return false; return n.id === a.id || !!n.querySelector?.('#' + CSS.escape(a.id)); },
+  kids(a, b) {
+    const keyed = new Map();
+    for (const c of a.childNodes) { const k = this.key(c); if (k) keyed.set(k, c); }
+    let cur = a.firstChild;
+    for (const n of [...b.childNodes]) {
+      const k = this.key(n);
+      let o = null;
+      if (k) { o = keyed.get(k) || null; keyed.delete(k); if (o && (!this.same(o, n) || o.parentNode !== a)) o = null; }
+      else if (this.holds(n)) {
+        for (let c = cur; c; c = c.nextSibling) if (!this.key(c) && c.contains(this.act) && this.same(c, n)) { o = c; break; }
+      }
+      if (!o && !k && cur && !this.key(cur) && this.same(cur, n) && !(this.act && cur.contains(this.act) && !this.holds(n))) o = cur;
+      if (o) { if (o === cur) cur = cur.nextSibling; else a.insertBefore(o, cur); this.patch(o, n); }
+      else a.insertBefore(n, cur);
+    }
+    while (cur) { const nx = cur.nextSibling; a.removeChild(cur); cur = nx; }
+  },
+  patch(o, n) {
+    if (o.nodeType !== 1) { if (o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue; return; }
+    const tag = o.tagName;
+    for (const at of [...o.attributes]) if (!n.hasAttribute(at.name) && !(tag === 'DETAILS' && at.name === 'open')) o.removeAttribute(at.name);
+    for (const at of [...n.attributes]) if (o.getAttribute(at.name) !== at.value) o.setAttribute(at.name, at.value);
+    const focused = o === document.activeElement;
+    if (tag === 'TEXTAREA') { if (!focused && o.value !== n.value) o.value = n.value; return; }
+    if (tag !== 'INPUT') this.kids(o, n);
+    if ((tag === 'INPUT' || tag === 'SELECT') && !focused) {
+      if (o.value !== n.value) o.value = n.value;
+      if (tag === 'INPUT' && o.checked !== n.checked) o.checked = n.checked;
+    }
+  }
+};
+
+/* تصنيفات الألعاب بالصفحة الرئيسية */
+const CATS = [['all', 'الكل'], ['fun', 'ضحك وسوالف'], ['deduce', 'خداع وتحقيق'], ['q', 'أسئلة ومعلومات'], ['fast', 'حماس وسرعة'], ['team', 'تعاون']];
+const GCATS = { huroof: ['q', 'fast'], seenjeem: ['q'], feud: ['q', 'fast'], outsider: ['deduce', 'fun'], bluff: ['deduce', 'q'], letters: ['q', 'fast'], taboo: ['fast'], wave: ['team', 'fun'],
+  mafia: ['deduce'], rank: ['team', 'fun'], clue1: ['team'], herd: ['fun'], most: ['fun'], wyr: ['fun'], bomb: ['fast', 'fun'], act: ['fast', 'fun'], truth: ['deduce', 'fun'] };
+
 /* ---------- التطبيق ---------- */
 const App = {
   games: {}, order: [],
@@ -105,6 +155,7 @@ const App = {
     root.addEventListener('input', e => { if (e.target.id) this.drafts[e.target.id] = e.target.value; if (e.target.dataset.in) this.callUi(e.target.dataset.in, e.target, e); });
     root.addEventListener('change', e => { if (e.target.dataset.ch) this.callUi(e.target.dataset.ch, e.target, e); });
     root.addEventListener('pointerdown', e => { if (e.target.type === 'range') this.holding = true; });
+    root.addEventListener('mousedown', e => { if (e.target.closest('[data-keep]') && document.activeElement?.tagName === 'INPUT') e.preventDefault(); });
     addEventListener('pointerup', () => { if (this.holding) { this.holding = false; if (this.pending) { this.pending = false; setTimeout(() => this.render(), 50); } } });
     root.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.getAttribute('role') === 'button') { e.preventDefault(); e.target.click(); } });
     root.addEventListener('submit', e => {
@@ -179,9 +230,9 @@ const App = {
     else if (this.screen === 'game') html = this.viewGame();
     else if (this.screen === 'sync') html = Sync.Z ? Sync.view() : this.viewHome();
     else if (this.screen === 'syncseat') html = Sync.viewSeat();
-    root.innerHTML = html;
-    for (const [id, v] of Object.entries(this.drafts)) { const el = document.getElementById(id); if (el && 'value' in el && el.dataset.nokeep == null) el.value = v; }
-    if (fid) { const el = document.getElementById(fid); if (el && el.focus) { el.focus(); try { if (sel != null) el.setSelectionRange(sel, sel); } catch {} } }
+    try { Morph.run(root, html); } catch (e) { console.warn('morph', e); root.innerHTML = html; }
+    for (const [id, v] of Object.entries(this.drafts)) { const el = document.getElementById(id); if (el && 'value' in el && el.dataset.nokeep == null && el.value !== v) el.value = v; }
+    if (fid) { const el = document.getElementById(fid); if (el && el.focus && el !== document.activeElement) { el.focus(); try { if (sel != null) el.setSelectionRange(sel, sel); } catch {} } }
     this.tickTimers();
     this.badge();
   },
@@ -217,7 +268,8 @@ const App = {
 
   /* ----- الرئيسية ----- */
   viewHome() {
-    const cards = this.order.map(id => {
+    const cat = this.cat || 'all';
+    const cards = this.order.filter(id => cat === 'all' || (GCATS[id] || []).includes(cat)).map(id => {
       const g = this.games[id];
       return `<div class="card ${g.cls || ''}" style="background:${g.color}" data-ui="app.open" data-g="${id}" tabindex="0" role="button">
         <div><h2>${g.title}</h2><p>${g.desc}</p><div class="tags">${g.tags.map(t => `<span>${t}</span>`).join('')}</div></div>
@@ -240,7 +292,8 @@ const App = {
     <div class="feat"><div><b>عن بعد</b><span>واحد يختار اللعبة ويرسل لكم رمز، وكل واحد يلعب من جواله وأنتم بمكالمة</span></div>
       <div><b>محتوى ما يخلص</b><span>آلاف الأسئلة والكلمات، وما تتكرر عليك لين تخلص كلها</span></div>
       ${WEB ? '<div><b>بدون تسجيل</b><span>أي أحد عنده الرابط يدخل ويلعب من جواله، بدون حساب</span></div>' : '<div><b>بالذكاء الاصطناعي</b><span>اكتب أي موضوع (أنمي، كورة، أفلام) ويطلع لك أسئلة جديدة</span></div>'}</div>
-    <div class="sec-h"><h2>اختاروا لعبتكم</h2><span class="mut small">${toAr(this.order.length)} ألعاب</span></div>
+    <div class="sec-h"><h2>اختاروا لعبتكم</h2><span class="mut small">${toAr(this.order.length)} ${this.order.length > 10 ? 'لعبة' : 'ألعاب'}</span></div>
+    <div class="cats" role="group" aria-label="نوع اللعبة">${CATS.map(([k, l]) => `<button type="button" class="${cat === k ? 'on' : ''}" data-ui="app.cat" data-v="${k}">${l}</button>`).join('')}</div>
     <div class="cards">${cards}</div>`;
   },
 
@@ -360,6 +413,13 @@ const App = {
       ${ctx.host && opts.adj ? `<div class="adj"><button data-act='{"k":"adj","i":${i},"d":-${opts.step || 100}}' aria-label="نقص">−</button></div>` : ''}<b>${toAr(s.s)}</b>
       ${ctx.host && opts.adj ? `<div class="adj"><button data-act='{"k":"adj","i":${i},"d":${opts.step || 100}}' aria-label="زيد">+</button></div>` : ''}</div>`).join('')}</div>`;
   },
+  /* ناخذ النص المكتوب ونفضي الخانة فوراً عشان تقدر تكتب اللي بعده */
+  take(id, keep) {
+    const el = document.getElementById(id), t = String(this.drafts[id] ?? el?.value ?? '').trim();
+    this.drafts[id] = ''; if (el) el.value = '';
+    if (keep && el && document.activeElement !== el) try { el.focus({ preventScroll: true }); } catch {}
+    return t;
+  },
   mySide() { const p = this.S?.pl?.[this.pid]; return p ? p.side : null; },
   sideOf(S, pid) { return S.pl?.[pid]?.side; },
   nameOf(S, pid) { return S.pl?.[pid]?.n || 'لاعب'; },
@@ -396,6 +456,7 @@ const App = {
       g.preload ? g.preload().then(go, go) : go();
     },
     home() { this.goHome(); },
+    cat(el) { this.cat = el.dataset.v; this.render(); },
     mode(el) {
       const v = el.dataset.v;
       if (v === 'local' || v === 'sync') {
@@ -431,6 +492,7 @@ const App = {
       if (online && sc.kind === 'players') {
         const ids = Object.keys(pl).filter(id => pl[id].on !== false);
         if (ids.length < (sc.minOnline || 2)) { toast('تحتاج ' + toAr(sc.minOnline || 2) + ' لاعبين على الأقل بالغرفة'); return; }
+        Object.values(pl).forEach(p => { delete p.side; });   // نمسح فرق اللعبة اللي قبل عشان ما تنحسب نقاط أحد لغيره
         sides = ids.map((id, i) => { pl[id].side = i; return { n: pl[id].n, c: COLORS[i % 8], s: 0 }; });
       } else {
         sides = st.sideNames.map((n, i) => ({ n: (n || '').trim() || 'فريق ' + toAr(i + 1), c: COLORS[i], s: 0 }));
@@ -482,6 +544,22 @@ function ask(msg, yes = 'إيه', no = 'لا') {
     m.onclick = e => { if (e.target.closest('[data-y]')) done(true); else if (e.target.closest('[data-n]') || e.target === m) done(false); };
     addEventListener('keydown', k);
     document.body.append(m); m.querySelector('[data-y]').focus();
+  });
+}
+
+/* نافذة اختيار من عدة خيارات. ترجع رقم الخيار، أو -1 لو ألغى */
+function choose(msg, opts) {
+  return new Promise(res => {
+    const m = document.createElement('div'); m.className = 'modal';
+    m.innerHTML = `<div class="col"><h2 style="font-size:24px;line-height:1.4"></h2><div class="col" data-o></div><button class="btn k" data-n>إلغاء</button></div>`;
+    m.querySelector('h2').textContent = msg;
+    const box = m.querySelector('[data-o]');
+    opts.forEach(([l, c], i) => { const b = document.createElement('button'); b.className = 'btn' + (c ? '' : ' w'); b.textContent = l; if (c) { b.style.background = c; b.style.color = '#fff'; } b.dataset.i = i; box.append(b); });
+    const done = v => { m.remove(); removeEventListener('keydown', k); res(v); };
+    const k = e => { if (e.key === 'Escape') done(-1); };
+    m.onclick = e => { const b = e.target.closest('[data-i]'); if (b) done(+b.dataset.i); else if (e.target.closest('[data-n]') || e.target === m) done(-1); };
+    addEventListener('keydown', k);
+    document.body.append(m);
   });
 }
 
@@ -619,7 +697,7 @@ const Net = {
       if (this.nr && this.nr !== room) await this.nr.leave().catch(() => {});
       [this.nr, this.lob] = await this.open(room, code);
       LS.set('hostSess', null);
-      this.code = code; App.mode = 'player'; App.S = null; App.pid = null; this.q = []; this.seq = 0; this.hostSeen = 0;
+      this.code = code; App.mode = 'player'; App.S = null; App.pid = null; this.q = []; this.seq = Date.now(); this.hostSeen = 0;
       this.watch(this.nr);
       if (this.nr.connected?.()) { this.ok = this.everOk = true; this.st = 'ok'; }
       this.pres(this.playerPres()).catch(e => console.warn('presence', e));
@@ -662,6 +740,12 @@ const Net = {
         }
       }
       for (const [id, p] of Object.entries(S.pl)) if (id !== 'H' && !live.has(id) && p.on !== false) { p.on = false; changed = true; }
+      // رجع نفس اللاعب باتصال جديد (مثلاً انعادت صفحته): ياخذ مكانه القديم بنفس الاسم
+      if (S.ph !== 'lobby') for (const [id, q] of Object.entries(S.pl)) {
+        if (id === 'H' || q.on !== false || q.side == null) continue;
+        const nw = Object.entries(S.pl).find(([id2, r]) => id2 !== id && id2 !== 'H' && r.on !== false && r.side == null && r.n === q.n);
+        if (nw) { nw[1].side = q.side; nw[1].ci = q.ci; delete S.pl[id]; changed = true; }
+      }
       if (changed) App.commit(); else if (App.screen === 'setup') App.netChanged();
     } else if (App.mode === 'player') {
       const me = peers.find(p => p.sameTab); if (me) App.pid = me.peer;

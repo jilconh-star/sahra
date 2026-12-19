@@ -132,7 +132,7 @@
       return out;
     },
     ui: {
-      clue() { const t = (App.drafts.wvc || '').trim(); if (!t) return; App.drafts.wvc = ''; App.act({ k: 'clue', t }); },
+      clue() { const t = App.take('wvc'); if (!t) return; App.act({ k: 'clue', t }); },
       slide(el) { App.act({ k: 'slide', v: +el.value }); }
     }
   });

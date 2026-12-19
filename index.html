@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>سهرة: ألعاب جماعية</title>
-<meta name="description" content="ألعاب جماعية بالعربي للسهرات: حروف، سين جيم، جوابك جوابهم، برا السالفة، بلوف، اسم جماد، قول بس لا تقول، والموجة. العبوها بجهاز واحد أو عن بعد كل واحد من جواله، بدون تسجيل.">
+<meta name="description" content="ألعاب جماعية بالعربي للسهرات: المافيا، حروف، سين جيم، جوابك جوابهم، برا السالفة، رتّبهم، القنبلة، مين الأكثر، مثّلها، مع الأغلبية، لو خيروك وغيرها. العبوها بجهاز واحد أو عن بعد كل واحد من جواله، بدون تسجيل.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect x=%273%27 y=%277%27 width=%2726%27 height=%2720%27 rx=%276%27 fill=%27%23ffc93c%27/%3E%3Crect x=%2720%27 y=%2720%27 width=%2717%27 height=%2714%27 rx=%275%27 fill=%27%23ff5a4e%27/%3E%3C/svg%3E">
 <meta name="theme-color" content="#17131f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -113,6 +113,11 @@ label{font-weight:700;font-size:15px;color:var(--mut);display:block;margin-botto
 .lrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid #342c44;padding-top:8px}
 .lrow .seg button{min-width:44px}
 .mid{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0}
+@keyframes shk{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg) translateX(-3px)}75%{transform:rotate(7deg) translateX(3px)}}
+.shake{animation:shk .32s infinite}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.cats button{border:2.5px solid #463c55;background:#0f0c15;border-radius:99px;padding:6px 16px;font-weight:800;cursor:pointer;min-height:40px}
+.cats button.on{background:var(--cream);color:#17131f;border-color:#0d0a12}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--cream);color:#17131f;border:3px solid #0d0a12;border-radius:16px;padding:10px 18px;font-weight:800;z-index:99;box-shadow:0 5px 0 #0d0a12;max-width:92vw;text-align:center}
 .modal{position:fixed;inset:0;background:rgba(8,6,12,.72);display:grid;place-items:center;z-index:60;padding:16px}
 .modal>div{background:var(--bg2);border:3px solid var(--cream);border-radius:24px;padding:20px;width:min(560px,100%);max-height:90dvh;overflow:auto}
@@ -143,10 +148,20 @@ label{font-weight:700;font-size:15px;color:var(--mut);display:block;margin-botto
 <script src="vendor/mqtt.min.js"></script>
 <script src="room-web.js"></script>
 <script src="app.js"></script>
+<script src="kit.js"></script>
 <script src="g-huroof.js"></script>
 <script src="g-seenjeem.js"></script>
+<script src="g-mafia.js"></script>
 <script src="g-feud.js"></script>
 <script src="g-outsider.js"></script>
+<script src="g-rank.js"></script>
+<script src="g-bomb.js"></script>
+<script src="g-herd.js"></script>
+<script src="g-most.js"></script>
+<script src="g-act.js"></script>
+<script src="g-clue1.js"></script>
+<script src="g-wyr.js"></script>
+<script src="g-truth.js"></script>
 <script src="g-bluff.js"></script>
 <script src="g-letters.js"></script>
 <script src="g-taboo.js"></script>

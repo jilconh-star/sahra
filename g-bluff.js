@@ -135,6 +135,6 @@
       if (ctx.host) out += `<div class="row" style="justify-content:center;margin-top:14px">${S.ph === 'res' ? `<button class="btn" data-act='{"k":"next"}'>${S.round >= S.rounds ? 'النتيجة النهائية' : 'المعلومة التالية ←'}</button>` : !S.local ? `<button class="btn s k" data-act='{"k":"force"}'>كمّل بدون المتأخرين</button>` : ''}</div>`;
       return out;
     },
-    ui: { fake() { const t = (App.drafts.blf || '').trim(); if (!t) return; App.drafts.blf = ''; App.myFake = t; App.act({ k: 'fake', t }); } }
+    ui: { fake() { const t = App.take('blf'); if (!t) return; App.myFake = t; App.act({ k: 'fake', t }); } }
   });
 })();

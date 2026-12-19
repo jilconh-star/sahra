@@ -102,6 +102,6 @@
       }
       return out;
     },
-    ui: { guess() { const t = (App.drafts.tbg || '').trim(); if (!t) return; App.drafts.tbg = ''; App.act({ k: 'guess', t }); } }
+    ui: { guess() { const t = App.take('tbg', true); if (!t) return; App.act({ k: 'guess', t }); } }
   });
 })();

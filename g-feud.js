@@ -69,8 +69,9 @@
         case 'say': {
           if (S.ph !== 'play') return;
           const t = String(a.t || '').trim().slice(0, 40); if (!t) return;
-          const side = host && App.mode !== 'player' && (App.mode === 'local' || a.s != null) ? (a.s ?? S.sel) : App.sideOf(S, pid);
-          if (side == null) return;
+          // جهاز واحد: كل جواب ينرسل مع اسم صاحبه. أونلاين: الجواب لصاحب الجوال نفسه
+          const side = App.mode === 'local' ? (host && Number.isInteger(a.s) ? a.s : null) : App.sideOf(S, pid);
+          if (side == null || !S.sides[side]) return;
           const full = P().full;
           const k = full.findIndex(x => isMatch(t, x[0]));
           const who = S.sides[side]?.n || '';
@@ -81,7 +82,13 @@
           break;
         }
         case 'sel': if (host) S.sel = a.v; break;
-        case 'tile': if (host && S.ph === 'play') reveal(S, a.i, App.mode === 'local' ? S.sel : null); break;
+        case 'tile': {
+          if (!host || S.ph !== 'play' || !S.ans[a.i]) return;
+          const s = Number.isInteger(a.s) && S.sides[a.s] ? a.s : null;
+          if (reveal(S, a.i, s)) S.feed.unshift({ s: s ?? -1, t: s != null ? '✓ ' + S.sides[s].n + ': ' + S.ans[a.i].t + ' +' + S.ans[a.i].p * S.mul : 'انكشف: ' + S.ans[a.i].t });
+          S.feed = S.feed.slice(0, 6);
+          break;
+        }
         case 'all': if (host) revealAll(S); break;
         case 'next': if (host && S.ph === 'end') { if (S.round >= S.rounds) S.ph = 'over'; else { S.round++; loadRound(S); } } break;
         case 'adj': if (host && S.sides[a.i]) S.sides[a.i].s += a.d; break;
@@ -96,22 +103,41 @@
       out += `<div class="qcard"><div class="meta">الجولة ${toAr(S.round)} من ${toAr(S.rounds)}${S.mul > 1 ? ' · نقاط دبل!' : ''}</div><div class="q">${esc(S.q)}</div>${S.end ? App.timer(S.end, S.time * 1000) : ''}</div>`;
       out += `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:14px">${S.ans.map((a, k) => {
         const on = a.r !== -1, col = a.r >= 0 ? S.sides[a.r].c : on ? '#8a7f9b' : '#fbf1dc';
-        const click = ctx.host && S.ph === 'play' && !on ? `data-act='{"k":"tile","i":${k}}'` : '';
+        const click = ctx.host && S.ph === 'play' && !on ? `data-ui="tile" data-i="${k}" role="button" tabindex="0"` : '';
         return `<div ${click} style="${click ? 'cursor:pointer;' : ''}display:flex;align-items:center;gap:10px;border:3px solid #0d0a12;border-radius:16px;padding:10px 14px;background:${on ? col : '#2d2639'};color:${on ? '#fff' : 'var(--cream)'};min-height:56px;box-shadow:0 4px 0 #0d0a12">
           <span class="dot" style="background:#ffc93c">${toAr(k + 1)}</span><b class="grow" style="font-size:19px">${on ? esc(a.t) : '<span class="mut">؟ ؟ ؟</span>'}</b><b style="font-family:var(--t);font-size:24px">${on ? toAr(a.p) : ''}</b></div>`;
       }).join('')}</div>`;
       if (S.ph === 'play') {
-        if (ctx.local || ctx.host) {
-          out += ctx.local ? `<div class="panel col" style="margin-top:14px"><b>مين يجاوب؟</b><div class="seg">${S.sides.map((s, i) => `<button type="button" class="${S.sel === i ? 'on' : ''}" style="${S.sel === i ? `background:${s.c};color:#fff` : ''}" data-act='{"k":"sel","v":${i}}'>${esc(s.n)} ${S.x[i] ? '✕'.repeat(Math.min(3, S.x[i])) : ''}</button>`).join('')}</div>
-            <form class="row" data-ui="say"><input id="fdsay" class="grow" placeholder="اكتب الجواب" autocomplete="off" maxlength="40"><button class="btn g">جرّب</button></form>
-            <p class="mut small" style="margin:0">لو الجواب صح بس بصيغة ثانية، اضغط على الخانة وتنحسب للي مختاره.</p></div>` : '<p class="mut small center" style="margin:8px 0 0">المضيف: اضغط على خانة تكشفها بدون نقاط، وعدّل النقاط بأزرار + و −.</p>';
+        if (ctx.local) {
+          out += `<div class="panel col" style="margin-top:14px">
+            <form class="row" data-ui="say"><input id="fdsay" class="grow" placeholder="اكتب الجواب، وبعدها اضغط اسم اللي قاله" autocomplete="off" maxlength="40"></form>
+            <div class="row">${S.sides.map((s, i) => `<button type="button" class="btn s" data-keep style="background:${s.c};color:#fff" data-ui="sayAs" data-s="${i}">${esc(s.n)}${S.x[i] ? ' ' + '✕'.repeat(Math.min(3, S.x[i])) : ''}</button>`).join('')}</div>
+            <p class="mut small" style="margin:0">كل جواب ينحسب للي تضغط اسمه. لو الجواب صح بس بصيغة ثانية، اضغط على خانته واختر لمين تنحسب.</p></div>`;
+        } else {
+          if (ctx.host) out += '<p class="mut small center" style="margin:8px 0 0">المضيف: لو أحد كتب جواب صح بصيغة ما انقبلت، اضغط على خانته واختر لمين تنحسب.</p>';
+          const me = App.mySide();
+          out += me != null ? `<form class="row" style="margin-top:14px" data-ui="say"><input id="fdsay" class="grow" placeholder="اكتب جواب وأرسل، تقدر تكتب كثير" autocomplete="off" maxlength="40" enterkeyhint="send"><button class="btn g" data-keep>أرسل</button></form>`
+            : '<p class="center mut" style="margin-top:14px">أنت تتفرج هالجولة</p>';
         }
-        if (!ctx.local) out += `<form class="row" style="margin-top:14px" data-ui="say"><input id="fdsay" class="grow" placeholder="اكتب جواب وأرسل، تقدر تكتب كثير" autocomplete="off" maxlength="40"><button class="btn g">أرسل</button></form>`;
       }
-      if (S.feed?.length) out += `<div class="feed" style="margin-top:12px">${S.feed.map(f => `<div style="border-inline-start:5px solid ${S.sides[f.s]?.c}">${esc(f.t)}</div>`).join('')}</div>`;
+      if (S.feed?.length) {
+        const me = ctx.local ? null : App.mySide();
+        out += `<div class="feed" style="margin-top:12px">${S.feed.map(f => `<div style="border-inline-start:5px solid ${S.sides[f.s]?.c || '#8a7f9b'}${f.s === me ? ';outline:2px solid ' + S.sides[f.s].c : ''}">${esc(f.t)}${f.s === me ? ' <b class="small">(أنت)</b>' : ''}</div>`).join('')}</div>`;
+      }
       if (ctx.host) out += `<div class="row" style="justify-content:center;margin-top:14px">${S.ph === 'play' ? `<button class="btn s w" data-act='{"k":"all"}'>اكشف كل الأجوبة</button>` : `<button class="btn" data-act='{"k":"next"}'>${S.round >= S.rounds ? 'النتيجة النهائية' : 'السؤال التالي ←'}</button>`}</div>`;
       return out;
     },
-    ui: { say() { const t = (App.drafts.fdsay || '').trim(); if (!t) return; App.drafts.fdsay = ''; App.act({ k: 'say', t }); } }
+    ui: {
+      say() {
+        if (App.mode === 'local') { toast('اضغط على اسم اللي قال الجواب'); return; }
+        const t = App.take('fdsay', true); if (t) App.act({ k: 'say', t });
+      },
+      sayAs(el) { const t = App.take('fdsay', true); if (!t) { toast('اكتب الجواب أول'); return; } App.act({ k: 'say', t, s: +el.dataset.s }); },
+      async tile(el) {
+        const S = App.S, k = +el.dataset.i;
+        const i = await choose('الجواب رقم ' + toAr(k + 1) + ': لمين تنحسب نقاطه؟', [...S.sides.map(s => [s.n, s.c]), ['اكشفه بدون نقاط', null]]);
+        if (i >= 0 && App.S === S) App.act({ k: 'tile', i: k, s: i < S.sides.length ? i : -1 });
+      }
+    }
   });
 })();

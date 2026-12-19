@@ -199,7 +199,7 @@ ${topic ? 'خل الأسئلة قدر الإمكان عن موضوع: ' + topic 
         <div class="col">${panel}${ctl}${S.log.length ? `<div class="feed">${S.log.map(l => `<div>${esc(l)}</div>`).join('')}</div>` : ''}</div></div>`;
     },
     ui: {
-      say(f) { const t = (App.drafts.hsay || '').trim(); if (!t) return; App.drafts.hsay = ''; App.act({ k: 'say', t }); },
+      say(f) { const t = App.take('hsay', true); if (!t) return; App.act({ k: 'say', t }); },
       async aiq(el) {
         const S = App.S, L = S.L[S.cur.i];
         el.disabled = true; el.innerHTML = '<span class="spin"></span>';
