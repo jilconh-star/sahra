@@ -7,8 +7,9 @@
   const B = () => App.bank.sj || (App.bank.sj = { qs: [] });
   function fromBank(cat, lvl, n) {
     const list = cat.q.filter(x => x[0] === lvl);
-    return Fresh.take('sj:' + cat.c, list, n, x => x[1].slice(0, 50));
+    return Fresh.take('sj:' + cat.c + ':' + lvl, list, n, x => x[1].slice(0, 50));
   }
+  const leftOf = c => [1, 2, 3].reduce((n, l) => n + Fresh.left('sj:' + c.c + ':' + l, c.q.filter(x => x[0] === l), x => x[1].slice(0, 50)), 0);
   async function aiCats(names, topic, count) {
     const ask = names.length ? `هذي الفئات: ${names.join('، ')}` : `اختر ${count} فئات متنوعة وممتعة${topic ? ' عن موضوع: ' + topic : ''}`;
     const r = await App.ai(`أنت معد أسئلة لعبة "سين جيم" العربية (مثل جيوباردي). ${ask}.
@@ -49,7 +50,7 @@
       { id: 'time', label: 'وقت الإجابة', type: 'seg', opts: [[30, '٣٠ ثانية'], [60, 'دقيقة'], [0, 'بدون وقت']], def: 60 }
     ],
     async preload() { bank = bank || await loadData('seenjeem'); },
-    bankLeft() { return bank ? bank.reduce((n, c) => n + Fresh.left('sj:' + c.c, c.q, x => x[1].slice(0, 50)), 0) : null; },
+    bankLeft() { return bank ? bank.reduce((n, c) => n + leftOf(c), 0) : null; },
     async start(st, sides) {
       await this.preload();
       let chosen = st.cats.slice(0, 6).map(n => bank.find(c => c.c === n)).filter(Boolean);
@@ -70,7 +71,8 @@
       chosen = [...chosen, ...aiList].slice(0, 6);
       if (chosen.length < 6) {
         // الأقل لعباً أول
-        const rest = bank.filter(c => !chosen.includes(c)).map(c => [c, Fresh.left('sj:' + c.c, c.q, x => x[1].slice(0, 50)) + Math.random() * 3]);
+        // عشوائي، ونقدّم الفئات اللي باقي فيها أسئلة ما انلعبت
+        const rest = shuffle(bank.filter(c => !chosen.includes(c))).map(c => [c, leftOf(c) >= 6 ? 1 : 0]);
         rest.sort((a, b) => b[1] - a[1]);
         chosen = [...chosen, ...rest.slice(0, 6 - chosen.length).map(x => x[0])];
       }
