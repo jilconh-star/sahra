@@ -132,7 +132,8 @@ const Morph = {
 /* تصنيفات الألعاب بالصفحة الرئيسية */
 const CATS = [['all', 'الكل'], ['fun', 'ضحك وسوالف'], ['deduce', 'خداع وتحقيق'], ['q', 'أسئلة ومعلومات'], ['fast', 'حماس وسرعة'], ['team', 'تعاون']];
 const GCATS = { huroof: ['q', 'fast'], seenjeem: ['q'], feud: ['q', 'fast'], outsider: ['deduce', 'fun'], bluff: ['deduce', 'q'], letters: ['q', 'fast'], taboo: ['fast'], wave: ['team', 'fun'],
-  mafia: ['deduce'], rank: ['team', 'fun'], clue1: ['team'], herd: ['fun'], most: ['fun'], wyr: ['fun'], bomb: ['fast', 'fun'], act: ['fast', 'fun'], truth: ['deduce', 'fun'] };
+  mafia: ['deduce'], rank: ['team', 'fun'], clue1: ['team'], herd: ['fun'], most: ['fun'], wyr: ['fun'], bomb: ['fast', 'fun'], act: ['fast', 'fun'], truth: ['deduce', 'fun'],
+  quiz: ['q', 'fast'], emoji: ['q', 'fun'], guess: ['q'], funny: ['fun'], never: ['fun'] };
 
 /* ---------- التطبيق ---------- */
 const App = {
