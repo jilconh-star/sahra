@@ -17,10 +17,10 @@
   App.register({
     id: 'who', title: 'مين أنا؟', color: '#ff9f43', ai: false,
     desc: 'تحط الجوال على جبينك والكل يشوف الكلمة إلا أنت. اسألهم «إيه أو لا» لين تعرف مين أنت!',
-    tags: ['٣ لاعبين وأكثر', 'أسئلة وضحك'],
+    tags: ['٢ وأكثر', 'أسئلة وضحك'],
     icon: `<svg viewBox="0 0 120 110"><g stroke="#0d0a12" stroke-width="4" stroke-linejoin="round"><circle cx="60" cy="66" r="30" fill="#fbf1dc"/><rect x="36" y="6" width="48" height="34" rx="8" fill="#ffc93c"/></g><text x="60" y="32" text-anchor="middle" font-size="22" font-weight="900" fill="#0d0a12">؟</text><g fill="#0d0a12"><circle cx="50" cy="64" r="4"/><circle cx="70" cy="64" r="4"/></g><path d="M50 80q10 6 20 0" stroke="#0d0a12" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
     how: 'بالدور: واحد يصير «المخمّن». على جهاز واحد يحط الجوال على جبينه والشاشة للباقين. وعن بعد، الكل يشوف الكلمة بجواله إلا المخمّن. المخمّن يسأل أسئلة جوابها <b>إيه أو لا</b> (مثل «أنا حيوان؟»، «أعيش بالبحر؟») لين يعرف. كل كلمة يعرفها قبل ما يخلص الوقت = <b>نقطة</b>، ويقدر يتخطى.',
-    sides: { kind: 'players', min: 3, max: 12, def: 4, minOnline: 3 },
+    sides: { kind: 'players', min: 2, max: 12, def: 4, minOnline: 2 },
     unit: 'كلمة',
     settings: [
       { id: 'time', label: 'وقت كل دور', type: 'seg', opts: [[60, 'دقيقة'], [90, 'دقيقة ونص'], [120, 'دقيقتين']], def: 90 },
