@@ -134,7 +134,7 @@ const CATS = [['all', 'الكل'], ['fun', 'ضحك وسوالف'], ['deduce', '�
 const GCATS = { huroof: ['q', 'fast'], seenjeem: ['q'], feud: ['q', 'fast'], outsider: ['deduce', 'fun'], bluff: ['deduce', 'q'], letters: ['q', 'fast'], taboo: ['fast'], wave: ['team', 'fun'],
   mafia: ['deduce'], rank: ['team', 'fun'], clue1: ['team'], herd: ['fun'], most: ['fun'], wyr: ['fun'], bomb: ['fast', 'fun'], act: ['fast', 'fun'], truth: ['deduce', 'fun'],
   quiz: ['q', 'fast'], emoji: ['q', 'fun'], guess: ['q'], funny: ['fun'], never: ['fun'],
-  who: ['fun', 'fast'], tf: ['q', 'fast'], draw: ['fun'], proverb: ['q'], grid: ['team', 'deduce'] };
+  who: ['fun', 'fast'], tf: ['q', 'fast'], draw: ['fun'], proverb: ['q'], grid: ['team', 'deduce'], chain: ['fun'], sort: ['fast', 'q'], hints: ['q', 'deduce'], dice: ['fast', 'fun'], lie: ['deduce', 'fun'], wrote: ['fun', 'deduce'], quads: ['q', 'deduce'], four: ['fast'] };
 
 /* ---------- التطبيق ---------- */
 const App = {
@@ -359,6 +359,7 @@ const App = {
       </div></div>`;
   },
   viewOpt(o) {
+    if (o.when && !o.when(this.setup)) return '';
     const v = this.setup[o.id];
     if (o.type === 'seg') return `<div><label>${o.label}</label><div class="seg">${o.opts.map(([val, l]) => `<button type="button" class="${v === val ? 'on' : ''}" data-ui="app.opt" data-o="${o.id}" data-v='${JSON.stringify(val)}'>${l}</button>`).join('')}</div></div>`;
     if (o.type === 'multi') {
