@@ -25,6 +25,12 @@
     S.ch.forEach(ch => { for (let m = 2; m < ch.length; m += 2) { const e = ch[m]; if (e?.t === 'g' && isMatch(e.v, ch[0].v)) { S.pts[e.by]++; S.pts[ch[m - 1].by]++; } } });
     S.pts.forEach((p, i) => S.sides[i].s += p);
   }
+  function newRound(S) {
+    const n = N(S), words = Fresh.take('chain', bank, n, x => x);
+    S.ch = S.sides.map((_, i) => [{ t: 'w', v: words[i % words.length], by: i }]);
+    S.k = 0; S.pts = null; S.rc = 0; S.ri = 2;
+    beginStep(S);
+  }
   function advance(S) {
     S.sides.forEach((_, i) => { if (!(i in S.cv)) S.ch[chainOf(S, i)][S.k + 1] = { t: isDraw(S) ? 'd' : 'g', v: isDraw(S) ? (S.cur[i] || []) : '؟', by: i }; });
     S.k++;
@@ -34,7 +40,7 @@
 
   /* ----- اللوحة ----- */
   const D = { draw: false, cur: '', col: 0, mine: [], key: '', want: false };
-  const myKey = S => S.salt + ':' + S.k;
+  const myKey = S => S.salt + ':' + S.round + ':' + S.k;
   const sideNow = S => S.local ? S.cw?.[S.pi] : App.mySide();
   const myStrokes = (S, side) => App.mode === 'player' ? D.mine : (S.cur?.[side] || []);
   function strokesFor(S, src) {
@@ -63,7 +69,7 @@
   setInterval(() => {
     const S = App.S; if (!S || S.g !== 'chain') return;
     document.querySelectorAll('canvas.chcv').forEach(cv => {
-      const src = cv.dataset.cs, list = strokesFor(S, src), sig = src + ':' + S.k + ':' + (S.rc ?? '') + ':' + list.length + ':' + tot(list);
+      const src = cv.dataset.cs, list = strokesFor(S, src), sig = src + ':' + S.round + ':' + S.k + ':' + (S.rc ?? '') + ':' + list.length + ':' + tot(list);
       if (cv._sig !== sig) { paint(cv, list); cv._sig = sig; }
     });
   }, 90);
@@ -115,10 +121,11 @@
     desc: 'واحد يرسم، اللي بعده يخمّن وش الرسمة، واللي بعده يرسم التخمين… وبالآخر تضحكون وين وصلت كل فكرة!',
     tags: ['٣ لاعبين وأكثر', 'رسم وضحك'],
     icon: `<svg viewBox="0 0 120 110"><g stroke="#0d0a12" stroke-width="4" stroke-linejoin="round"><rect x="6" y="20" width="34" height="34" rx="6" fill="#fbf1dc"/><rect x="43" y="56" width="34" height="34" rx="6" fill="#ffc93c"/><rect x="80" y="20" width="34" height="34" rx="6" fill="#fbf1dc"/></g><path d="M14 44q8-18 18 0M88 44q8-18 18 0" stroke="#ff5a4e" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M40 50l6 6M74 56l6-6" stroke="#0d0a12" stroke-width="4" stroke-linecap="round"/><text x="60" y="80" text-anchor="middle" font-size="18" font-weight="900" fill="#0d0a12">؟</text></svg>`,
-    how: 'كل واحد تجيه كلمة سرية ويرسمها. الرسمة تروح للي بعده ويكتب وش يحسبها، والتخمين يروح للي بعده يرسمه، وهكذا لين تلف على الكل. بالآخر تنعرض كل سلسلة خطوة خطوة وتشوفون كيف «سيارة» صارت «ديناصور»! كل تخمين يطابق الكلمة الأصلية = <b>نقطة</b> للمخمّن ونقطة للي رسم قبله. على جهاز واحد: مرروا الجوال، وكل واحد يشوف بس اللي قبله.',
+    how: 'كل واحد تجيه كلمة سرية ويرسمها. الرسمة تروح للي بعده ويكتب وش يحسبها، والتخمين يروح للي بعده يرسمه، وهكذا لين تلف على الكل. بالآخر تنعرض كل سلسلة خطوة خطوة وتشوفون كيف «سيارة» صارت «ديناصور»! وبعدها جولة جديدة بكلمات جديدة. كل تخمين يطابق الكلمة الأصلية = <b>نقطة</b> للمخمّن ونقطة للي رسم قبله. على جهاز واحد: مرروا الجوال، وكل واحد يشوف بس اللي قبله.',
     sides: { kind: 'players', min: 3, max: 10, def: 4, minOnline: 3 },
     unit: 'كلمة',
     settings: [
+      { id: 'rounds', label: 'عدد الجولات', type: 'seg', opts: [[2, '٢'], [3, '٣'], [4, '٤'], [6, '٦']], def: 3 },
       { id: 'dt', label: 'وقت الرسم (عن بعد)', type: 'seg', opts: [[45, '٤٥ ث'], [60, 'دقيقة'], [90, 'دقيقة ونص']], def: 60 },
       { id: 'gt', label: 'وقت التخمين (عن بعد)', type: 'seg', opts: [[20, '٢٠ ث'], [30, '٣٠ ث'], [45, '٤٥ ث']], def: 30 }
     ],
@@ -126,10 +133,9 @@
     bankLeft() { return bank ? Fresh.left('chain', bank, x => x) : null; },
     async start(st, sides, pl, { online }) {
       await this.preload();
-      const n = sides.length, words = Fresh.take('chain', bank, n, x => x);
-      const S = { sides, local: !online, k: 0, steps: Math.min(n, 8), dt: st.dt || 60, gt: st.gt || 30, salt: Kit.salt(), mx: WEBM ? 2400 : Math.max(300, Math.floor(2600 / n)) };
-      S.ch = sides.map((_, i) => [{ t: 'w', v: words[i % words.length], by: i }]);
-      beginStep(S); D.mine = []; D.cur = ''; D.want = false;
+      const n = sides.length;
+      const S = { sides, local: !online, round: 1, rounds: st.rounds || 3, steps: Math.min(n, 8), dt: st.dt || 60, gt: st.gt || 30, salt: Kit.salt(), mx: WEBM ? 2400 : Math.max(300, Math.floor(2600 / n)) };
+      newRound(S); D.mine = []; D.cur = ''; D.want = false;
       return S;
     },
     pub(S) {
@@ -181,16 +187,19 @@
         if (a.k === 'rn') {
           if (S.ri < S.ch[S.rc].length) S.ri++;
           else if (S.rc < N(S) - 1) { S.rc++; S.ri = 2; }
-          else S.ph = 'over';
+          else S.ph = S.round >= S.rounds ? 'over' : 'rend';
         } else if (a.k === 'rall') S.ri = S.ch[S.rc].length;
+        return;
       }
+      if (S.ph === 'rend' && host && a.k === 'next') { S.round++; newRound(S); }
     },
     view(S, ctx) {
       let out = App.scores(S, { adj: ctx.host, step: 1 });
-      if (S.ph === 'over') return out + (S.pts?.some(Boolean) ? Kit.pills(S, S.pts) : '') + Kit.over(S, 'فنان السهرة!');
+      if (S.ph === 'over') return out + (S.pts?.some(Boolean) ? `<p class="center mut" style="margin:0">نقاط آخر جولة</p>` + Kit.pills(S, S.pts) : '') + Kit.over(S, 'فنان السهرة!');
+      if (S.ph === 'rend') return out + `<div class="qcard"><div class="meta">خلصت الجولة ${toAr(S.round)} من ${toAr(S.rounds)}</div><div class="q" style="font-size:28px">${S.pts?.some(Boolean) ? 'نقاط هالجولة' : 'محد جاب الكلمة الأصلية هالمرة 😂'}</div></div>` + (S.pts?.some(Boolean) ? Kit.pills(S, S.pts) : '') + `<p class="center mut" style="margin:8px 0 0">الجولة الجاية كلمات جديدة لكل واحد</p>` + Kit.hostBtn(ctx, `<button class="btn" data-act='{"k":"next"}'>الجولة ${toAr(S.round + 1)} ←</button>`);
       if (S.ph === 'show') {
         const c = S.rc, owner = S.sides[c], rv = S.rv || S.ch[c].slice(0, S.ri), len = S.rl || S.ch[c].length, word = rv[0].v;
-        out += `<div class="qcard" style="padding:10px"><div class="meta">السلسلة ${toAr(c + 1)} من ${toAr(N(S))}</div><div class="q" style="font-size:24px">فكرة <span style="color:${owner.c}">${esc(owner.n)}</span>: «${esc(word)}»</div></div>`;
+        out += `<div class="qcard" style="padding:10px"><div class="meta">الجولة ${toAr(S.round)} من ${toAr(S.rounds)} · السلسلة ${toAr(c + 1)} من ${toAr(N(S))}</div><div class="q" style="font-size:24px">فكرة <span style="color:${owner.c}">${esc(owner.n)}</span>: «${esc(word)}»</div></div>`;
         out += rv.slice(1).map((e, k) => {
           const m = k + 1, who = `<b style="color:${S.sides[e.by].c}">${esc(S.sides[e.by].n)}</b>`;
           if (e.t === 'd') return `<p class="center" style="margin:12px 0 0">${who} رسم:</p>` + (e.v?.length ? CV('', 'r' + m) : `<p class="center mut">(ما رسم شي 😅)</p>`);
@@ -198,11 +207,11 @@
           return `<div class="panel" style="margin-top:10px;text-align:center;font-size:20px;${hit ? 'border-color:var(--teal)' : ''}">${who} خمّن: «${esc(e.v)}» ${hit ? '✓' : ''}</div>`;
         }).join('');
         const end = S.ri >= len, last = end && c >= N(S) - 1;
-        return out + Kit.hostBtn(ctx, `<button class="btn" data-act='{"k":"rn"}'>${last ? 'النتيجة النهائية' : end ? 'السلسلة التالية ←' : 'وش صار بعدها؟ ←'}</button>${end ? '' : `<button class="btn s k" data-act='{"k":"rall"}'>اعرض الكل</button>`}`);
+        return out + Kit.hostBtn(ctx, `<button class="btn" data-act='{"k":"rn"}'>${last ? (S.round >= S.rounds ? 'النتيجة النهائية' : 'نتيجة الجولة') : end ? 'السلسلة التالية ←' : 'وش صار بعدها؟ ←'}</button>${end ? '' : `<button class="btn s k" data-act='{"k":"rall"}'>اعرض الكل</button>`}`);
       }
       const dr = isDraw(S);
       if (D.key !== myKey(S)) { D.key = myKey(S); D.mine = []; D.want = false; D.cur = ''; }
-      out += `<p class="center mut" style="margin:0 0 6px">الخطوة ${toAr(S.k + 1)} من ${toAr(S.steps)} · ${dr ? 'ارسموا 🎨' : 'خمّنوا 🤔'}</p>`;
+      out += `<p class="center mut" style="margin:0 0 6px">الجولة ${toAr(S.round)} من ${toAr(S.rounds)} · الخطوة ${toAr(S.k + 1)} من ${toAr(S.steps)} · ${dr ? 'ارسموا 🎨' : 'خمّنوا 🤔'}</p>`;
       if (S.end) out += App.timer(S.end, (dr ? S.dt : S.gt) * 1000);
       return out + Kit.col.view(S, ctx, side => {
         if (dr) {
